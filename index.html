@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nurana ❤️ Elşad</title>
+<title>Elşad ❤️ Nurana</title>
 
 <style>
 body{
@@ -13,7 +13,7 @@ font-family:-apple-system;
 text-align:center;
 }
 
-h2{margin-top:10px;}
+h2{margin:10px;}
 
 canvas{
 background:#11182a;
@@ -22,9 +22,8 @@ margin-top:10px;
 }
 
 #msg{
-margin-top:5px;
-font-size:14px;
-color:#ccc;
+color:#aaa;
+margin-bottom:5px;
 }
 </style>
 </head>
@@ -32,7 +31,7 @@ color:#ccc;
 <body>
 
 <h2>Elşad ❤️ Nurana</h2>
-<div id="msg">Tap screen to start 💖</div>
+<div id="msg">Tap or move mouse to start 💖</div>
 <canvas id="c"></canvas>
 
 <script>
@@ -49,44 +48,52 @@ let bot={x:c.width/2-40,y:20,w:80,h:10}
 
 let ball={x:c.width/2,y:c.height/2,dx:3,dy:3}
 
-let playerScore=0
-let botScore=0
+let pScore=0
+let bScore=0
 
-c.addEventListener("touchstart",()=>{
+// START GAME
+function startGame(){
 started=true
-document.getElementById("msg").innerText="Game started ❤️"
-})
+document.getElementById("msg").innerText=""
+}
 
+// TOUCH
+c.addEventListener("touchstart",startGame)
 c.addEventListener("touchmove",e=>{
-e.preventDefault()
 let rect=c.getBoundingClientRect()
-let x=e.touches[0].clientX-rect.left
-player.x=x-player.w/2
+player.x=e.touches[0].clientX-rect.left-player.w/2
 })
 
-function heart(x,y){
-ctx.fillStyle="pink"
-ctx.beginPath()
-ctx.arc(x-4,y,4,0,Math.PI,true)
-ctx.arc(x+4,y,4,0,Math.PI,true)
-ctx.lineTo(x+8,y+8)
-ctx.lineTo(x-8,y+8)
-ctx.closePath()
-ctx.fill()
+// MOUSE (IMPORTANT FIX)
+c.addEventListener("mousemove",e=>{
+startGame()
+let rect=c.getBoundingClientRect()
+player.x=e.clientX-rect.left-player.w/2
+})
+
+// DRAW HEART (better)
+function drawHeart(x,y){
+ctx.fillStyle="#ff4d6d"
+ctx.font="20px Arial"
+ctx.fillText("❤️",x-8,y+6)
 }
 
 function loop(){
 
 ctx.clearRect(0,0,c.width,c.height)
 
+// PLAYER
 ctx.fillStyle="cyan"
 ctx.fillRect(player.x,player.y,player.w,player.h)
 
+// BOT
 ctx.fillStyle="violet"
 ctx.fillRect(bot.x,bot.y,bot.w,bot.h)
 
-heart(ball.x,ball.y)
+// BALL
+drawHeart(ball.x,ball.y)
 
+// GAME LOGIC
 if(started){
 
 ball.x+=ball.dx
@@ -94,34 +101,39 @@ ball.y+=ball.dy
 
 if(ball.x<0||ball.x>c.width) ball.dx*=-1
 
+// PLAYER HIT
 if(ball.y>player.y &&
 ball.x>player.x &&
 ball.x<player.x+player.w){
 ball.dy*=-1
 }
 
+// BOT HIT
 if(ball.y<bot.y+bot.h &&
 ball.x>bot.x &&
 ball.x<bot.x+bot.w){
 ball.dy*=-1
 }
 
+// SCORE
 if(ball.y>c.height){
-botScore++
+bScore++
 reset("Nurana wins 💖")
 }
 
 if(ball.y<0){
-playerScore++
+pScore++
 reset("Elşad wins 😏")
 }
 
-bot.x += (ball.x-(bot.x+bot.w/2))*0.045
+// BOT AI
+bot.x += (ball.x-(bot.x+bot.w/2))*0.05
 }
 
+// SCORE TEXT
 ctx.fillStyle="white"
-ctx.fillText("Elşad: "+playerScore,10,c.height-10)
-ctx.fillText("Nurana: "+botScore,10,20)
+ctx.fillText("Elşad: "+pScore,10,c.height-10)
+ctx.fillText("Nurana: "+bScore,10,20)
 
 requestAnimationFrame(loop)
 }
